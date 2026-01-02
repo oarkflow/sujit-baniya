@@ -1,113 +1,80 @@
 import React from 'react';
-import { Heart } from 'lucide-react';
+import { Heart, ArrowUp } from 'lucide-react';
 import { portfolioData } from '../utils/mockData';
 
 const Footer = () => {
   const { personal } = portfolioData;
   const currentYear = new Date().getFullYear();
 
-  const footerLinks = [
-    { label: 'About', href: '#about' },
-    { label: 'Experience', href: '#experience' },
-    { label: 'Projects', href: '#projects' },
-    { label: 'Skills', href: '#skills' },
-    { label: 'Contact', href: '#contact' }
-  ];
-
-  const handleNavClick = (e, href) => {
-    e.preventDefault();
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
-    <footer
-      className="py-12 px-6"
-      style={{
-        background: 'rgba(15, 23, 42, 0.9)',
-        borderTop: '1px solid rgba(51, 65, 85, 0.5)'
-      }}
-    >
-      <div className="max-w-6xl mx-auto">
+    <footer className="relative py-12 border-t border-white/10">
+      <div className="max-w-7xl mx-auto px-6 relative z-10">
         {/* Main Footer Content */}
-        <div className="grid md:grid-cols-3 gap-8 mb-8">
+        <div className="grid md:grid-cols-3 gap-8 mb-12">
           {/* Brand */}
           <div>
-            <h3
-              className="text-2xl font-bold text-white mb-3"
-              style={{ fontFamily: 'IBM Plex Mono' }}
-            >
-              {'<SB />'}
-            </h3>
-            <p className="text-gray-400 text-sm leading-relaxed">
+            <h3 className="text-3xl font-bold mono gradient-text mb-4">&lt;SB /&gt;</h3>
+            <p className="text-white/60 leading-relaxed">
               Software Engineer specializing in backend development, system architecture, and healthcare solutions.
             </p>
           </div>
 
           {/* Quick Links */}
           <div>
-            <h4 className="text-white font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2">
-              {footerLinks.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    onClick={(e) => handleNavClick(e, link.href)}
-                    className="text-gray-400 hover:text-cyan-400 text-sm transition-colors duration-300"
-                  >
-                    {link.label}
-                  </a>
-                </li>
+            <h4 className="text-white font-semibold mb-4 mono">QUICK LINKS</h4>
+            <div className="space-y-2">
+              {['About', 'Experience', 'Projects', 'Skills', 'Contact'].map((link) => (
+                <a
+                  key={link}
+                  href={`#${link.toLowerCase()}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.querySelector(`#${link.toLowerCase()}`)?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="block text-white/60 hover:text-[#00ff88] transition-colors"
+                >
+                  {link}
+                </a>
               ))}
-            </ul>
+            </div>
           </div>
 
           {/* Contact Info */}
           <div>
-            <h4 className="text-white font-semibold mb-4">Get In Touch</h4>
-            <ul className="space-y-2">
-              <li>
-                <a
-                  href={`mailto:${personal.email}`}
-                  className="text-gray-400 hover:text-cyan-400 text-sm transition-colors duration-300"
-                >
-                  {personal.email}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`tel:${personal.phone}`}
-                  className="text-gray-400 hover:text-cyan-400 text-sm transition-colors duration-300"
-                >
-                  {personal.phone}
-                </a>
-              </li>
-              <li className="text-gray-400 text-sm">{personal.location}</li>
-            </ul>
+            <h4 className="text-white font-semibold mb-4 mono">GET IN TOUCH</h4>
+            <div className="space-y-2 text-white/60">
+              <a href={`mailto:${personal.email}`} className="block hover:text-[#00ff88] transition-colors">
+                {personal.email}
+              </a>
+              <a href={`tel:${personal.phone}`} className="block hover:text-[#00ff88] transition-colors">
+                {personal.phone}
+              </a>
+              <p>{personal.location}</p>
+            </div>
           </div>
         </div>
 
         {/* Divider */}
-        <div
-          className="h-px mb-6"
-          style={{ background: 'rgba(51, 65, 85, 0.5)' }}
-        />
+        <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent mb-8" />
 
         {/* Bottom Bar */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-gray-400 text-sm flex items-center">
-            © {currentYear} {personal.name}. Made with{' '}
-            <Heart size={16} className="mx-1 text-cyan-400" fill="#06b6d4" />
-            and code.
+          <p className="text-white/50 text-sm flex items-center gap-2">
+            © {currentYear} {personal.name}. Made with
+            <Heart size={16} className="text-[#ff0080]" fill="#ff0080" />
+            and
+            <span className="gradient-text font-semibold">code</span>
           </p>
           <div className="flex gap-6">
             <a
               href={personal.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-cyan-400 text-sm transition-colors duration-300"
+              className="text-white/50 hover:text-[#00ff88] transition-colors text-sm"
             >
               GitHub
             </a>
@@ -115,13 +82,22 @@ const Footer = () => {
               href={personal.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-gray-400 hover:text-cyan-400 text-sm transition-colors duration-300"
+              className="text-white/50 hover:text-[#00d4ff] transition-colors text-sm"
             >
               LinkedIn
             </a>
           </div>
         </div>
       </div>
+
+      {/* Scroll to Top Button */}
+      <button
+        onClick={scrollToTop}
+        className="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-gradient-to-r from-[#00ff88] to-[#00d4ff] flex items-center justify-center hover:scale-110 transition-transform duration-300 shadow-lg z-40"
+        aria-label="Scroll to top"
+      >
+        <ArrowUp size={20} className="text-black" />
+      </button>
     </footer>
   );
 };

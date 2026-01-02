@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Mail, Phone, MapPin, Github, Linkedin, Send } from 'lucide-react';
+import { Mail, Phone, MapPin, Github, Linkedin, Send, Sparkles } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Textarea } from './ui/textarea';
-import { Card } from './ui/card';
 import { portfolioData } from '../utils/mockData';
 import { toast } from '../hooks/use-toast';
 
@@ -40,204 +39,125 @@ const Contact = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
-    // Mock form submission (frontend only)
     console.log('Form submitted:', formData);
-    
-    // Show success toast
     toast({
-      title: 'Message Sent!',
+      title: 'Message Sent! ✨',
       description: 'Thank you for reaching out. I will get back to you soon!',
       variant: 'default'
     });
-
-    // Reset form
-    setFormData({
-      name: '',
-      email: '',
-      message: ''
-    });
+    setFormData({ name: '', email: '', message: '' });
   };
 
   const contactInfo = [
-    {
-      icon: Mail,
-      label: 'Email',
-      value: personal.email,
-      href: `mailto:${personal.email}`
-    },
-    {
-      icon: Phone,
-      label: 'Phone',
-      value: personal.phone,
-      href: `tel:${personal.phone}`
-    },
-    {
-      icon: MapPin,
-      label: 'Location',
-      value: personal.location,
-      href: null
-    }
-  ];
-
-  const socialLinks = [
-    {
-      icon: Github,
-      label: 'GitHub',
-      href: personal.github,
-      color: '#06b6d4'
-    },
-    {
-      icon: Linkedin,
-      label: 'LinkedIn',
-      href: personal.linkedin,
-      color: '#0891b2'
-    }
+    { icon: Mail, label: 'Email', value: personal.email, href: `mailto:${personal.email}`, gradient: 'from-[#00ff88] to-[#00d4ff]' },
+    { icon: Phone, label: 'Phone', value: personal.phone, href: `tel:${personal.phone}`, gradient: 'from-[#ff0080] to-[#7928ca]' },
+    { icon: MapPin, label: 'Location', value: personal.location, href: null, gradient: 'from-[#00d4ff] to-[#7928ca]' }
   ];
 
   return (
-    <section id="contact" ref={sectionRef} className="py-20 px-6">
-      <div className="max-w-6xl mx-auto">
-        <div className={`section-header ${isVisible ? 'animate-fadeInUp' : 'opacity-0'}`}>
-          <h2>Get In Touch</h2>
-          <p>I'm always interested in discussing new opportunities and collaborations</p>
+    <section id="contact" ref={sectionRef} className="relative">
+      {/* Gradient Mesh */}
+      <div className="gradient-mesh">
+        <div className="gradient-blob blob-1" style={{ bottom: '20%', right: '20%' }} />
+      </div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* Section Header */}
+        <div className={`section-header text-center ${isVisible ? 'animate-fadeInUp' : 'opacity-0'}`}>
+          <h2>Let's Work Together</h2>
+          <p>Have a project in mind? Let's discuss how I can help bring it to life</p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8">
-          {/* Contact Information */}
+        <div className="grid lg:grid-cols-2 gap-12">
+          {/* Contact Info */}
           <div className={`space-y-6 ${isVisible ? 'animate-slideInLeft' : 'opacity-0'}`}>
-            <Card
-              className="p-6"
-              style={{
-                background: 'rgba(30, 41, 59, 0.5)',
-                border: '1px solid rgba(51, 65, 85, 0.5)',
-                backdropFilter: 'blur(10px)'
-              }}
-            >
-              <h3 className="text-xl font-semibold text-white mb-4">Contact Information</h3>
-              <div className="space-y-4">
-                {contactInfo.map((info, index) => {
-                  const Icon = info.icon;
-                  const content = (
-                    <div className="flex items-start p-4 rounded-lg transition-all duration-300 hover:bg-slate-800/50">
-                      <div
-                        className="p-3 rounded-lg mr-4"
-                        style={{
-                          background: 'rgba(6, 182, 212, 0.1)',
-                          border: '1px solid rgba(6, 182, 212, 0.2)'
-                        }}
-                      >
-                        <Icon size={20} className="text-cyan-400" />
-                      </div>
-                      <div>
-                        <p className="text-sm text-gray-400 mb-1">{info.label}</p>
-                        <p className="text-white font-medium">{info.value}</p>
-                      </div>
-                    </div>
-                  );
+            {/* Info Cards */}
+            {contactInfo.map((info, index) => {
+              const Icon = info.icon;
+              const content = (
+                <div className="glass-card p-6 flex items-start gap-4 hover-lift group">
+                  <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${info.gradient} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform`}>
+                    <Icon size={24} className="text-white" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm text-white/50 mb-1 mono">{info.label.toUpperCase()}</p>
+                    <p className="text-white font-medium text-lg">{info.value}</p>
+                  </div>
+                </div>
+              );
 
-                  return info.href ? (
-                    <a key={index} href={info.href} className="block">
-                      {content}
-                    </a>
-                  ) : (
-                    <div key={index}>{content}</div>
-                  );
-                })}
-              </div>
-            </Card>
+              return info.href ? (
+                <a key={index} href={info.href}>
+                  {content}
+                </a>
+              ) : (
+                <div key={index}>{content}</div>
+              );
+            })}
 
             {/* Social Links */}
-            <Card
-              className="p-6"
-              style={{
-                background: 'rgba(30, 41, 59, 0.5)',
-                border: '1px solid rgba(51, 65, 85, 0.5)',
-                backdropFilter: 'blur(10px)'
-              }}
-            >
-              <h3 className="text-xl font-semibold text-white mb-4">Connect With Me</h3>
+            <div className="glass-card p-6">
+              <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <Sparkles size={20} className="text-[#00ff88]" />
+                Connect With Me
+              </h3>
               <div className="flex gap-4">
-                {socialLinks.map((social, index) => {
-                  const Icon = social.icon;
-                  return (
-                    <a
-                      key={index}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-center p-4 rounded-lg transition-all duration-300 hover:scale-110"
-                      style={{
-                        background: 'rgba(6, 182, 212, 0.1)',
-                        border: '1px solid rgba(6, 182, 212, 0.2)'
-                      }}
-                      aria-label={social.label}
-                    >
-                      <Icon size={24} style={{ color: social.color }} />
-                    </a>
-                  );
-                })}
+                <a
+                  href={personal.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 flex items-center justify-center gap-2 p-4 rounded-xl bg-gradient-to-br from-[#00ff88]/10 to-[#00d4ff]/10 border border-[#00ff88]/20 hover:border-[#00ff88]/50 transition-all hover:scale-105"
+                  aria-label="GitHub"
+                >
+                  <Github size={24} className="text-[#00ff88]" />
+                  <span className="font-medium text-white">GitHub</span>
+                </a>
+                <a
+                  href={personal.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 flex items-center justify-center gap-2 p-4 rounded-xl bg-gradient-to-br from-[#00d4ff]/10 to-[#7928ca]/10 border border-[#00d4ff]/20 hover:border-[#00d4ff]/50 transition-all hover:scale-105"
+                  aria-label="LinkedIn"
+                >
+                  <Linkedin size={24} className="text-[#00d4ff]" />
+                  <span className="font-medium text-white">LinkedIn</span>
+                </a>
               </div>
-            </Card>
+            </div>
 
             {/* Availability */}
-            <Card
-              className="p-6"
-              style={{
-                background: 'rgba(30, 41, 59, 0.5)',
-                border: '1px solid rgba(51, 65, 85, 0.5)',
-                backdropFilter: 'blur(10px)'
-              }}
-            >
-              <h3 className="text-xl font-semibold text-white mb-3">Available For</h3>
-              <ul className="space-y-2">
-                <li className="flex items-start text-sm text-gray-300">
-                  <span className="text-cyan-400 mr-2">•</span>
-                  Senior PHP development positions
-                </li>
-                <li className="flex items-start text-sm text-gray-300">
-                  <span className="text-cyan-400 mr-2">•</span>
-                  System architecture consulting
-                </li>
-                <li className="flex items-start text-sm text-gray-300">
-                  <span className="text-cyan-400 mr-2">•</span>
-                  Healthcare & medical coding projects
-                </li>
-                <li className="flex items-start text-sm text-gray-300">
-                  <span className="text-cyan-400 mr-2">•</span>
-                  API development and microservices
-                </li>
-                <li className="flex items-start text-sm text-gray-300">
-                  <span className="text-cyan-400 mr-2">•</span>
-                  Team leadership and mentoring
-                </li>
+            <div className="glass-card p-6">
+              <h3 className="text-xl font-bold text-white mb-4">Available For</h3>
+              <ul className="space-y-3">
+                {[
+                  'Senior PHP development positions',
+                  'System architecture consulting',
+                  'Healthcare & medical coding projects',
+                  'API development and microservices',
+                  'Team leadership and mentoring'
+                ].map((item, idx) => (
+                  <li key={idx} className="flex items-start gap-2 text-white/70">
+                    <div className="w-1.5 h-1.5 rounded-full bg-[#00ff88] mt-2 flex-shrink-0" />
+                    {item}
+                  </li>
+                ))}
               </ul>
-            </Card>
+            </div>
           </div>
 
           {/* Contact Form */}
           <div className={`${isVisible ? 'animate-slideInRight' : 'opacity-0'}`}>
-            <Card
-              className="p-6"
-              style={{
-                background: 'rgba(30, 41, 59, 0.5)',
-                border: '1px solid rgba(51, 65, 85, 0.5)',
-                backdropFilter: 'blur(10px)'
-              }}
-            >
-              <h3 className="text-xl font-semibold text-white mb-4">Send Me a Message</h3>
-              <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="glass-card p-8">
+              <h3 className="text-2xl font-bold text-white mb-6">Send a Message</h3>
+              <form onSubmit={handleSubmit} className="space-y-6">
                 <div>
-                  <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
-                    Full Name
+                  <label htmlFor="name" className="block text-sm font-medium text-white/80 mb-2 mono">
+                    YOUR NAME
                   </label>
                   <Input
                     type="text"
@@ -247,13 +167,13 @@ const Contact = () => {
                     onChange={handleChange}
                     placeholder="John Doe"
                     required
-                    className="bg-slate-800/50 border-slate-600 text-white placeholder-gray-500 focus:border-cyan-500"
+                    className="bg-white/5 border-white/10 text-white placeholder-white/30 focus:border-[#00ff88] h-12"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-                    Email
+                  <label htmlFor="email" className="block text-sm font-medium text-white/80 mb-2 mono">
+                    YOUR EMAIL
                   </label>
                   <Input
                     type="email"
@@ -263,35 +183,35 @@ const Contact = () => {
                     onChange={handleChange}
                     placeholder="john@example.com"
                     required
-                    className="bg-slate-800/50 border-slate-600 text-white placeholder-gray-500 focus:border-cyan-500"
+                    className="bg-white/5 border-white/10 text-white placeholder-white/30 focus:border-[#00ff88] h-12"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
-                    Message
+                  <label htmlFor="message" className="block text-sm font-medium text-white/80 mb-2 mono">
+                    YOUR MESSAGE
                   </label>
                   <Textarea
                     id="message"
                     name="message"
                     value={formData.message}
                     onChange={handleChange}
-                    placeholder="Your message here..."
+                    placeholder="Tell me about your project..."
                     required
                     rows={6}
-                    className="bg-slate-800/50 border-slate-600 text-white placeholder-gray-500 focus:border-cyan-500 resize-none"
+                    className="bg-white/5 border-white/10 text-white placeholder-white/30 focus:border-[#00ff88] resize-none"
                   />
                 </div>
 
                 <Button
                   type="submit"
-                  className="w-full bg-cyan-600 hover:bg-cyan-700 text-white py-3 text-base font-medium transition-all duration-300 hover:scale-105"
+                  className="w-full bg-gradient-to-r from-[#00ff88] to-[#00d4ff] text-black font-semibold py-6 text-lg hover:shadow-2xl hover:shadow-[#00ff88]/50 transition-all duration-300 hover:scale-105"
                 >
-                  <Send className="mr-2" size={18} />
+                  <Send className="mr-2" size={20} />
                   Send Message
                 </Button>
               </form>
-            </Card>
+            </div>
           </div>
         </div>
       </div>
