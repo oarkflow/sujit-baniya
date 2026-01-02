@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ExternalLink, Filter } from 'lucide-react';
-import { Card } from './ui/card';
+import { ExternalLink, Sparkles } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { portfolioData } from '../utils/mockData';
@@ -10,6 +9,7 @@ const Projects = () => {
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [hoveredProject, setHoveredProject] = useState(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -33,13 +33,10 @@ const Projects = () => {
   }, []);
 
   const categories = [
-    { value: 'all', label: 'All Projects' },
+    { value: 'all', label: 'All' },
     { value: 'healthcare', label: 'Healthcare' },
     { value: 'telecommunications', label: 'Telecom' },
     { value: 'media', label: 'Media' },
-    { value: 'management', label: 'Management' },
-    { value: 'mobile', label: 'Mobile' },
-    { value: 'logistics', label: 'Logistics' },
     { value: 'personal', label: 'Personal' }
   ];
 
@@ -49,35 +46,32 @@ const Projects = () => {
       : projects.filter((project) => project.category === selectedCategory);
 
   return (
-    <section
-      id="projects"
-      ref={sectionRef}
-      className="py-20 px-6"
-      style={{ background: 'rgba(15, 23, 42, 0.5)' }}
-    >
-      <div className="max-w-6xl mx-auto">
+    <section id="projects" ref={sectionRef} className="relative">
+      {/* Gradient Mesh */}
+      <div className="gradient-mesh">
+        <div className="gradient-blob blob-3" style={{ top: '20%', right: '20%' }} />
+      </div>
+
+      <div className="max-w-7xl mx-auto relative z-10">
+        {/* Section Header */}
         <div className={`section-header ${isVisible ? 'animate-fadeInUp' : 'opacity-0'}`}>
-          <h2>Projects & Work</h2>
-          <p>Real projects from healthcare, telecommunications, and more</p>
+          <h2>Featured Work</h2>
+          <p>Real-world projects from healthcare to telecommunications</p>
         </div>
 
-        {/* Category Filter */}
-        <div className={`flex items-center justify-center mb-12 ${isVisible ? 'animate-fadeIn' : 'opacity-0'}`}>
-          <div className="flex items-center gap-2 mb-4">
-            <Filter size={18} className="text-cyan-400" />
-            <span className="text-gray-400 text-sm font-medium">Filter by:</span>
-          </div>
-        </div>
-        <div className={`flex flex-wrap justify-center gap-3 mb-12 ${isVisible ? 'animate-fadeIn' : 'opacity-0'}`}>
+        {/* Category Filter Pills */}
+        <div
+          className={`flex flex-wrap justify-center gap-3 mb-16 ${isVisible ? 'animate-fadeIn' : 'opacity-0'}`}
+          style={{ animationDelay: '0.1s' }}
+        >
           {categories.map((category) => (
             <Button
               key={category.value}
               onClick={() => setSelectedCategory(category.value)}
-              variant={selectedCategory === category.value ? 'default' : 'outline'}
-              className={`transition-all duration-300 ${
+              className={`px-6 py-3 rounded-full font-medium transition-all duration-300 ${
                 selectedCategory === category.value
-                  ? 'bg-cyan-600 hover:bg-cyan-700 text-white'
-                  : 'border-slate-600 text-gray-300 hover:bg-slate-800 hover:text-white'
+                  ? 'bg-gradient-to-r from-[#00ff88] to-[#00d4ff] text-black hover:shadow-lg hover:shadow-[#00ff88]/50'
+                  : 'glass-card text-white/70 hover:text-white hover:bg-white/10'
               }`}
             >
               {category.label}
@@ -85,87 +79,107 @@ const Projects = () => {
           ))}
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Masonry Grid */}
+        <div className="columns-1 md:columns-2 lg:columns-3 gap-6 space-y-6">
           {filteredProjects.map((project, index) => (
-            <Card
+            <div
               key={project.id}
-              className={`p-6 transition-all duration-300 hover:scale-105 hover:shadow-xl group ${isVisible ? 'animate-scaleIn' : 'opacity-0'}`}
-              style={{
-                background: 'rgba(30, 41, 59, 0.5)',
-                border: '1px solid rgba(51, 65, 85, 0.5)',
-                backdropFilter: 'blur(10px)',
-                animationDelay: `${index * 0.1}s`
-              }}
+              className={`break-inside-avoid ${isVisible ? 'animate-scaleIn' : 'opacity-0'}`}
+              style={{ animationDelay: `${index * 0.1}s` }}
+              onMouseEnter={() => setHoveredProject(project.id)}
+              onMouseLeave={() => setHoveredProject(null)}
             >
-              {/* Header */}
-              <div className="mb-4">
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="text-lg font-semibold text-white group-hover:text-cyan-400 transition-colors duration-300 leading-tight">
-                    {project.title}
-                  </h3>
-                  <ExternalLink
-                    size={18}
-                    className="text-gray-500 group-hover:text-cyan-400 transition-colors duration-300 flex-shrink-0 ml-2"
-                  />
-                </div>
-                <div className="flex items-center gap-2 text-xs text-gray-400 mb-2">
-                  <span className="font-medium text-cyan-400">{project.company}</span>
-                  <span>•</span>
-                  <span>{project.period}</span>
-                </div>
-                <Badge
-                  className="text-xs"
+              <div
+                className="glass-card p-6 group cursor-pointer relative overflow-hidden"
+                style={{
+                  transform: hoveredProject === project.id ? 'translateY(-8px)' : 'translateY(0)',
+                  transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)'
+                }}
+              >
+                {/* Gradient Overlay on Hover */}
+                <div
+                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                   style={{
-                    background: 'rgba(6, 182, 212, 0.2)',
-                    color: '#06b6d4',
-                    border: '1px solid rgba(6, 182, 212, 0.3)'
+                    background: 'linear-gradient(135deg, rgba(0, 255, 136, 0.05), rgba(0, 212, 255, 0.05))'
                   }}
-                >
-                  {project.type}
-                </Badge>
-              </div>
+                />
 
-              {/* Description */}
-              <p className="text-gray-300 text-sm mb-4 leading-relaxed line-clamp-3">
-                {project.description}
-              </p>
+                {/* Content */}
+                <div className="relative z-10">
+                  {/* Header */}
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h3 className="text-xl font-bold text-white mb-2 group-hover:text-[#00ff88] transition-colors">
+                        {project.title}
+                      </h3>
+                      <div className="flex items-center gap-2 text-sm text-white/50 mb-3">
+                        <span className="font-medium text-[#00d4ff]">{project.company}</span>
+                        <span>•</span>
+                        <span>{project.period}</span>
+                      </div>
+                    </div>
+                    <ExternalLink
+                      size={20}
+                      className="text-white/30 group-hover:text-[#00ff88] transition-colors flex-shrink-0"
+                    />
+                  </div>
 
-              {/* Technologies */}
-              <div className="flex flex-wrap gap-2">
-                {project.technologies.slice(0, 4).map((tech, idx) => (
-                  <span
-                    key={idx}
-                    className="px-2 py-1 text-xs font-medium rounded"
+                  {/* Badge */}
+                  <Badge
+                    className="mb-4"
                     style={{
-                      background: 'rgba(51, 65, 85, 0.5)',
-                      color: '#94a3b8',
-                      fontFamily: 'IBM Plex Mono'
+                      background: 'rgba(0, 255, 136, 0.1)',
+                      border: '1px solid rgba(0, 255, 136, 0.2)',
+                      color: '#00ff88'
                     }}
                   >
-                    {tech}
-                  </span>
-                ))}
-                {project.technologies.length > 4 && (
-                  <span
-                    className="px-2 py-1 text-xs font-medium rounded"
-                    style={{
-                      background: 'rgba(51, 65, 85, 0.5)',
-                      color: '#94a3b8'
-                    }}
-                  >
-                    +{project.technologies.length - 4}
-                  </span>
-                )}
+                    {project.type}
+                  </Badge>
+
+                  {/* Description */}
+                  <p className="text-white/70 leading-relaxed mb-6">
+                    {project.description}
+                  </p>
+
+                  {/* Technologies */}
+                  <div className="flex flex-wrap gap-2">
+                    {project.technologies.slice(0, 4).map((tech, idx) => (
+                      <span
+                        key={idx}
+                        className="px-3 py-1 text-xs font-medium rounded-lg mono"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          color: 'rgba(255, 255, 255, 0.6)',
+                          border: '1px solid rgba(255, 255, 255, 0.1)'
+                        }}
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                    {project.technologies.length > 4 && (
+                      <span
+                        className="px-3 py-1 text-xs font-medium rounded-lg mono flex items-center gap-1"
+                        style={{
+                          background: 'rgba(255, 255, 255, 0.05)',
+                          color: 'rgba(255, 255, 255, 0.6)',
+                          border: '1px solid rgba(255, 255, 255, 0.1)'
+                        }}
+                      >
+                        <Sparkles size={12} />
+                        +{project.technologies.length - 4}
+                      </span>
+                    )}
+                  </div>
+                </div>
               </div>
-            </Card>
+            </div>
           ))}
         </div>
 
         {/* Empty State */}
         {filteredProjects.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-gray-400 text-lg">No projects found in this category.</p>
+          <div className="text-center py-20">
+            <p className="text-2xl text-white/50">No projects found in this category</p>
           </div>
         )}
       </div>
